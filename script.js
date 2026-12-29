@@ -206,6 +206,8 @@ function loadLevel(num) {
   pulseEffects = [];
   activationCount = 0;
   pulseCooldown = 0;
+  reversalBannerTimer = 0;
+  waterLevelY = currentLevelNum === 2 ? 515 : 518;
 }
 
 loadLevel(1);
@@ -249,6 +251,37 @@ btnVictoryRestart.addEventListener("click", () => {
 
 let waterLevelY = 515;
 let waterTime = 0;
+
+function updateWater(dt) {
+  if (currentLevelNum === 2 && gameState === "playing") {
+    waterLevelY = Math.max(150, waterLevelY - 8.5 * dt);
+  }
+}
+
+function drawWaterIndicator() {
+  if (currentLevelNum !== 2) return;
+  const maxRise = 515 - 150;
+  const pct = Math.max(0, Math.min(1, (515 - waterLevelY) / maxRise));
+  const barW = 14;
+  const barH = 120;
+  const bx = GAME_WIDTH - 28;
+  const by = 60;
+
+  ctx.save();
+  ctx.fillStyle = "rgba(11, 28, 34, 0.8)";
+  ctx.fillRect(bx, by, barW, barH);
+  ctx.fillStyle = pct > 0.7 ? "#ff6b6b" : "#2ca8c8";
+  const fillH = Math.round(barH * pct);
+  ctx.fillRect(bx, by + (barH - fillH), barW, fillH);
+  ctx.strokeStyle = "rgba(229, 184, 75, 0.7)";
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(bx, by, barW, barH);
+  ctx.fillStyle = "#eef7f4";
+  ctx.font = "600 10px 'Segoe UI', sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("H₂O", bx + barW / 2, by - 6);
+  ctx.restore();
+}
 
 function drawWater(dt) {
   waterTime += dt;
@@ -702,7 +735,9 @@ function gameLoop(timestamp) {
     ctx.restore();
   }
 
+  updateWater(dt);
   drawWater(dt);
+  drawWaterIndicator();
   drawProgressBadge();
 
   requestAnimationFrame(gameLoop);
