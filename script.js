@@ -97,17 +97,21 @@ const LEVELS = {
     spawn: { x: 60, y: 410 },
     platforms: [
       { x: 0, y: 470, w: 960, h: 70 },
-      { x: 160, y: 395, w: 170, h: 24 },
-      { x: 400, y: 335, w: 180, h: 24 },
-      { x: 660, y: 275, w: 220, h: 24 }
+      { x: 140, y: 400, w: 145, h: 24 },
+      { x: 330, y: 345, w: 110, h: 22 },
+      { x: 480, y: 295, w: 165, h: 24 },
+      { x: 310, y: 235, w: 120, h: 22 },
+      { x: 690, y: 245, w: 230, h: 26 }
     ],
     solenoids: [
-      { id: "S1", x: 225, y: 347, w: 34, h: 48, active: false, pulseTimer: 0, lockId: "L1" },
-      { id: "S2", x: 470, y: 287, w: 34, h: 48, active: false, pulseTimer: 0, lockId: "L2" }
+      { id: "S1", x: 195, y: 352, w: 34, h: 48, active: false, pulseTimer: 0, lockId: "L1" },
+      { id: "S2", x: 540, y: 247, w: 34, h: 48, active: false, pulseTimer: 0, lockId: "L2" },
+      { id: "S3", x: 350, y: 187, w: 34, h: 48, active: false, pulseTimer: 0, lockId: "L3" }
     ],
     pinLocks: [
-      { id: "L1", x: 560, y: 247, w: 18, h: 88, unlocked: false, openOffset: 0 },
-      { id: "L2", x: 740, y: 187, w: 18, h: 88, unlocked: false, openOffset: 0 }
+      { id: "L1", x: 472, y: 207, w: 18, h: 88, unlocked: false, openOffset: 0 },
+      { id: "L2", x: 682, y: 157, w: 18, h: 88, unlocked: false, openOffset: 0 },
+      { id: "L3", x: 800, y: 157, w: 18, h: 88, unlocked: false, openOffset: 0 }
     ]
   }
 };
