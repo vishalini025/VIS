@@ -41,7 +41,60 @@ window.addEventListener("keyup", (e) => {
 
 const GRAVITY = 1150;
 const JUMP_FORCE = -490;
-const GROUND_Y = 470;
+
+let platforms = [
+  { x: 0, y: 470, w: 960, h: 70 },
+  { x: 180, y: 390, w: 170, h: 24 },
+  { x: 420, y: 330, w: 160, h: 24 },
+  { x: 660, y: 270, w: 190, h: 24 }
+];
+
+function rectsOverlap(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function resolvePlatformCollisions() {
+  player.onGround = false;
+  for (const p of platforms) {
+    if (!rectsOverlap(player, p)) continue;
+
+    const overlapLeft = player.x + player.w - p.x;
+    const overlapRight = p.x + p.w - player.x;
+    const overlapTop = player.y + player.h - p.y;
+    const overlapBottom = p.y + p.h - player.y;
+
+    const minOverlap = Math.min(overlapLeft, overlapRight, overlapTop, overlapBottom);
+    if (minOverlap === overlapTop && player.vy >= 0) {
+      player.y = p.y - player.h;
+      player.vy = 0;
+      player.onGround = true;
+    } else if (minOverlap === overlapBottom && player.vy < 0) {
+      player.y = p.y + p.h;
+      player.vy = 0;
+    } else if (minOverlap === overlapLeft) {
+      player.x = p.x - player.w;
+    } else if (minOverlap === overlapRight) {
+      player.x = p.x + p.w;
+    }
+  }
+}
+
+function drawPlatforms() {
+  for (const p of platforms) {
+    // Stone terrace base
+    ctx.fillStyle = "#485956";
+    ctx.fillRect(p.x, p.y, p.w, p.h);
+
+    // Grassy paddy lip on top
+    ctx.fillStyle = "#5cb36f";
+    ctx.fillRect(p.x, p.y, p.w, Math.min(7, p.h));
+
+    // Rim highlight
+    ctx.strokeStyle = "#2b3b38";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(p.x, p.y, p.w, p.h);
+  }
+}
 
 function updatePlayer(dt) {
   let moveDir = 0;
@@ -64,10 +117,12 @@ function updatePlayer(dt) {
   if (player.x < 0) player.x = 0;
   if (player.x + player.w > GAME_WIDTH) player.x = GAME_WIDTH - player.w;
 
-  if (player.y + player.h >= GROUND_Y) {
-    player.y = GROUND_Y - player.h;
+  resolvePlatformCollisions();
+
+  if (player.y > GAME_HEIGHT + 40) {
+    player.x = 80;
+    player.y = 380;
     player.vy = 0;
-    player.onGround = true;
   }
 }
 
@@ -208,6 +263,7 @@ function gameLoop(timestamp) {
 
   ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
   drawEnvironment(dt);
+  drawPlatforms();
   updatePlayer(dt);
   drawPlayer();
 
