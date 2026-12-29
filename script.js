@@ -39,6 +39,10 @@ window.addEventListener("keyup", (e) => {
   keys.delete(e.code);
 });
 
+const GRAVITY = 1150;
+const JUMP_FORCE = -490;
+const GROUND_Y = 470;
+
 function updatePlayer(dt) {
   let moveDir = 0;
   if (keys.has("ArrowLeft") || keys.has("KeyA")) moveDir -= 1;
@@ -47,9 +51,24 @@ function updatePlayer(dt) {
   player.vx = moveDir * player.speed;
   if (moveDir !== 0) player.facing = moveDir;
 
+  const jumpPressed = keys.has("ArrowUp") || keys.has("KeyW") || keys.has("Space");
+  if (jumpPressed && player.onGround) {
+    player.vy = JUMP_FORCE;
+    player.onGround = false;
+  }
+
+  player.vy += GRAVITY * dt;
   player.x += player.vx * dt;
+  player.y += player.vy * dt;
+
   if (player.x < 0) player.x = 0;
   if (player.x + player.w > GAME_WIDTH) player.x = GAME_WIDTH - player.w;
+
+  if (player.y + player.h >= GROUND_Y) {
+    player.y = GROUND_Y - player.h;
+    player.vy = 0;
+    player.onGround = true;
+  }
 }
 
 function drawPlayer() {
