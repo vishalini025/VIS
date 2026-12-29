@@ -28,9 +28,54 @@ const player = {
 
 const keys = new Set();
 
+let pulseEffects = [];
+const PULSE_RANGE = 95;
+
+function triggerPulse() {
+  const px = player.x + player.w / 2;
+  const py = player.y + player.h / 2;
+
+  pulseEffects.push({ x: px, y: py, r: 10, maxR: PULSE_RANGE, alpha: 0.9 });
+
+  for (const s of solenoids) {
+    if (s.active) continue;
+    const sx = s.x + s.w / 2;
+    const sy = s.y + s.h / 2;
+    const dist = Math.hypot(px - sx, py - sy);
+    if (dist <= PULSE_RANGE) {
+      s.active = true;
+      s.pulseTimer = 0.6;
+      pulseEffects.push({ x: sx, y: sy, r: 8, maxR: 70, alpha: 1, color: "#48f0a0" });
+    }
+  }
+}
+
+function drawPulseEffects(dt) {
+  for (let i = pulseEffects.length - 1; i >= 0; i--) {
+    const p = pulseEffects[i];
+    p.r += 220 * dt;
+    p.alpha -= 2.1 * dt;
+    if (p.alpha <= 0 || p.r >= p.maxR) {
+      pulseEffects.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.strokeStyle = p.color || "#48e0e8";
+    ctx.globalAlpha = Math.max(0, p.alpha);
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
 window.addEventListener("keydown", (e) => {
   if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space"].includes(e.code)) {
     e.preventDefault();
+  }
+  if (!e.repeat && (e.code === "KeyE" || e.code === "KeyF" || e.code === "ShiftLeft" || e.code === "ShiftRight")) {
+    triggerPulse();
   }
   keys.add(e.code);
 });
@@ -304,6 +349,7 @@ function gameLoop(timestamp) {
   drawEnvironment(dt);
   drawPlatforms();
   drawSolenoids(dt);
+  drawPulseEffects(dt);
   updatePlayer(dt);
   drawPlayer();
 
