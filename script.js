@@ -139,6 +139,27 @@ function loadLevel(num) {
 
 loadLevel(1);
 
+function getLockProgress() {
+  const total = pinLocks.length;
+  const unlocked = pinLocks.filter((l) => l.unlocked).length;
+  return { unlocked, total, complete: total > 0 && unlocked === total };
+}
+
+function drawProgressBadge() {
+  const prog = getLockProgress();
+  ctx.save();
+  ctx.fillStyle = "rgba(11, 28, 34, 0.78)";
+  ctx.fillRect(16, 16, 175, 34);
+  ctx.strokeStyle = prog.complete ? "#48f0a0" : "rgba(229, 184, 75, 0.6)";
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(16, 16, 175, 34);
+  ctx.fillStyle = prog.complete ? "#48f0a0" : "#e5b84b";
+  ctx.font = "600 14px 'Segoe UI', sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText(`Locks: ${prog.unlocked} / ${prog.total}`, 28, 38);
+  ctx.restore();
+}
+
 function unlockLinkedPinLock(lockId) {
   const lock = pinLocks.find((l) => l.id === lockId);
   if (lock) lock.unlocked = true;
@@ -447,6 +468,7 @@ function gameLoop(timestamp) {
   drawPulseEffects(dt);
   updatePlayer(dt);
   drawPlayer();
+  drawProgressBadge();
 
   requestAnimationFrame(gameLoop);
 }
