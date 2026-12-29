@@ -14,6 +14,69 @@ const rainDrops = Array.from({ length: 85 }, () => ({
 
 let lastTime = 0;
 
+const player = {
+  x: 80,
+  y: 380,
+  w: 28,
+  h: 42,
+  vx: 0,
+  vy: 0,
+  facing: 1,
+  onGround: false
+};
+
+function drawPlayer() {
+  const { x, y, w, h, facing } = player;
+  ctx.save();
+  ctx.translate(x + w / 2, y + h / 2);
+  ctx.scale(facing, 1);
+
+  // Legs
+  ctx.fillStyle = "#1d2b30";
+  ctx.fillRect(-8, 10, 6, 11);
+  ctx.fillRect(2, 10, 6, 11);
+
+  // Raincoat body
+  ctx.fillStyle = "#e5a93c";
+  ctx.beginPath();
+  ctx.moveTo(-10, -8);
+  ctx.lineTo(10, -8);
+  ctx.lineTo(13, 12);
+  ctx.lineTo(-13, 12);
+  ctx.closePath();
+  ctx.fill();
+
+  // Glowing pulse satchel
+  ctx.fillStyle = "#48e0e8";
+  ctx.fillRect(-13, -1, 6, 9);
+
+  // Head
+  ctx.fillStyle = "#f2cfa6";
+  ctx.beginPath();
+  ctx.arc(0, -11, 7, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Bamboo conical hat
+  ctx.fillStyle = "#c9a66b";
+  ctx.beginPath();
+  ctx.moveTo(-16, -13);
+  ctx.lineTo(0, -25);
+  ctx.lineTo(16, -13);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = "#8a6835";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Eye
+  ctx.fillStyle = "#1a2226";
+  ctx.beginPath();
+  ctx.arc(3, -11, 1.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
 function drawEnvironment(dt) {
   // Sky gradient
   const sky = ctx.createLinearGradient(0, 0, 0, GAME_HEIGHT);
@@ -99,6 +162,7 @@ function gameLoop(timestamp) {
 
   ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
   drawEnvironment(dt);
+  drawPlayer();
 
   requestAnimationFrame(gameLoop);
 }
