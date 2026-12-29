@@ -88,20 +88,52 @@ window.addEventListener("keyup", (e) => {
 const GRAVITY = 1150;
 const JUMP_FORCE = -490;
 
-let platforms = [
-  { x: 0, y: 470, w: 960, h: 70 },
-  { x: 180, y: 390, w: 170, h: 24 },
-  { x: 420, y: 330, w: 160, h: 24 },
-  { x: 660, y: 270, w: 190, h: 24 }
-];
+const LEVELS = {
+  1: {
+    name: "Level 1 – Guided Starter",
+    skyTop: "#1c3f4d",
+    skyMid: "#32666e",
+    skyBot: "#5c8c85",
+    spawn: { x: 60, y: 410 },
+    platforms: [
+      { x: 0, y: 470, w: 960, h: 70 },
+      { x: 160, y: 395, w: 170, h: 24 },
+      { x: 400, y: 335, w: 180, h: 24 },
+      { x: 660, y: 275, w: 220, h: 24 }
+    ],
+    solenoids: [
+      { id: "S1", x: 225, y: 347, w: 34, h: 48, active: false, pulseTimer: 0, lockId: "L1" },
+      { id: "S2", x: 470, y: 287, w: 34, h: 48, active: false, pulseTimer: 0, lockId: "L2" }
+    ],
+    pinLocks: [
+      { id: "L1", x: 560, y: 247, w: 18, h: 88, unlocked: false, openOffset: 0 },
+      { id: "L2", x: 740, y: 187, w: 18, h: 88, unlocked: false, openOffset: 0 }
+    ]
+  }
+};
 
-let solenoids = [
-  { id: "S1", x: 250, y: 342, w: 34, h: 48, active: false, pulseTimer: 0, lockId: "L1" }
-];
+let currentLevelNum = 1;
+let currentLevel = LEVELS[1];
+let platforms = [];
+let solenoids = [];
+let pinLocks = [];
 
-let pinLocks = [
-  { id: "L1", x: 560, y: 242, w: 18, h: 88, unlocked: false, openOffset: 0 }
-];
+function loadLevel(num) {
+  currentLevelNum = num;
+  const tpl = LEVELS[num];
+  currentLevel = tpl;
+  platforms = tpl.platforms.map((p) => ({ ...p }));
+  solenoids = tpl.solenoids.map((s) => ({ ...s, active: false, pulseTimer: 0 }));
+  pinLocks = tpl.pinLocks.map((l) => ({ ...l, unlocked: false, openOffset: 0 }));
+  player.x = tpl.spawn.x;
+  player.y = tpl.spawn.y;
+  player.vx = 0;
+  player.vy = 0;
+  player.onGround = false;
+  pulseEffects = [];
+}
+
+loadLevel(1);
 
 function unlockLinkedPinLock(lockId) {
   const lock = pinLocks.find((l) => l.id === lockId);
