@@ -146,10 +146,10 @@ const LEVELS = {
     spawn: { x: 48, y: 410 },
     platforms: [
       { x: 0, y: 470, w: 220, h: 70 },
-      { x: 260, y: 425, w: 150, h: 22 },
-      { x: 460, y: 380, w: 150, h: 22 },
+      { x: 260, y: 425, w: 150, h: 22, type: "conveyor", dir: 1, speed: 95 },
+      { x: 460, y: 380, w: 150, h: 22, type: "conveyor", dir: -1, speed: 95 },
       { x: 660, y: 335, w: 170, h: 22 },
-      { x: 470, y: 265, w: 160, h: 22 },
+      { x: 470, y: 265, w: 160, h: 22, type: "conveyor", dir: 1, speed: 105 },
       { x: 240, y: 225, w: 160, h: 22 },
       { x: 60, y: 180, w: 140, h: 22 },
       { x: 700, y: 180, w: 220, h: 26 }
@@ -421,8 +421,11 @@ function rectsOverlap(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
 
+let activeConveyor = null;
+
 function resolvePlatformCollisions() {
   player.onGround = false;
+  activeConveyor = null;
   for (const p of platforms) {
     if (!rectsOverlap(player, p)) continue;
 
@@ -436,6 +439,7 @@ function resolvePlatformCollisions() {
       player.y = p.y - player.h;
       player.vy = 0;
       player.onGround = true;
+      if (p.type === "conveyor") activeConveyor = p;
     } else if (minOverlap === overlapBottom && player.vy < 0) {
       player.y = p.y + p.h;
       player.vy = 0;
@@ -449,6 +453,34 @@ function resolvePlatformCollisions() {
 
 function drawPlatforms() {
   for (const p of platforms) {
+    if (p.type === "conveyor") {
+      // Conveyor frame
+      ctx.fillStyle = "#2b3840";
+      ctx.fillRect(p.x, p.y, p.w, p.h);
+      ctx.strokeStyle = "#e5b84b";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(p.x, p.y, p.w, p.h);
+
+      // Animated directional chevrons
+      const offset = ((rhythmClock * 42 * p.dir) % 24 + 24) % 24;
+      ctx.strokeStyle = "rgba(72, 224, 232, 0.85)";
+      ctx.lineWidth = 2;
+      for (let cx = p.x + offset; cx < p.x + p.w - 8; cx += 24) {
+        ctx.beginPath();
+        if (p.dir > 0) {
+          ctx.moveTo(cx - 4, p.y + 6);
+          ctx.lineTo(cx + 4, p.y + p.h / 2);
+          ctx.lineTo(cx - 4, p.y + p.h - 6);
+        } else {
+          ctx.moveTo(cx + 4, p.y + 6);
+          ctx.lineTo(cx - 4, p.y + p.h / 2);
+          ctx.lineTo(cx + 4, p.y + p.h - 6);
+        }
+        ctx.stroke();
+      }
+      continue;
+    }
+
     // Stone terrace base
     ctx.fillStyle = "#485956";
     ctx.fillRect(p.x, p.y, p.w, p.h);
@@ -480,6 +512,9 @@ function updatePlayer(dt) {
 
   player.vy += GRAVITY * dt;
   player.x += player.vx * dt;
+  if (activeConveyor) {
+    player.x += activeConveyor.dir * activeConveyor.speed * dt;
+  }
   player.y += player.vy * dt;
 
   if (player.x < 0) player.x = 0;
