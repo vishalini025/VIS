@@ -231,8 +231,17 @@ function checkExitReached() {
   if (!exit || !getLockProgress().complete) return;
   if (rectsOverlap(player, exit)) {
     gameState = "victory";
-    victoryTitle.textContent = `Level ${currentLevelNum} Complete!`;
-    victoryMessage.textContent = "All pin-locks opened and the sluice exit reached.";
+    if (currentLevelNum === 1) {
+      victoryTitle.textContent = "Level 1 Complete!";
+      victoryMessage.textContent = "All pin-locks opened. Ready for the rising monsoon challenge?";
+      btnNextLevel.textContent = "Play Level 2";
+      btnNextLevel.classList.remove("hidden");
+    } else {
+      victoryTitle.textContent = "Monsoon Mastered!";
+      victoryMessage.textContent = "You cleared both levels before the monsoon runoff overflowed!";
+      btnNextLevel.textContent = "Play Again";
+      btnNextLevel.classList.remove("hidden");
+    }
     victoryOverlay.classList.remove("hidden");
   }
 }
