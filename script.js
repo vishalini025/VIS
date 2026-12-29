@@ -30,8 +30,14 @@ const keys = new Set();
 
 let pulseEffects = [];
 const PULSE_RANGE = 95;
+let pulseCooldown = 0;
+let activationCount = 0;
+let rhythmClock = 0;
 
 function triggerPulse() {
+  if (pulseCooldown > 0) return;
+  pulseCooldown = currentLevelNum === 2 ? 0.25 : 0.2;
+
   const px = player.x + player.w / 2;
   const py = player.y + player.h / 2;
 
@@ -45,6 +51,7 @@ function triggerPulse() {
     if (dist <= PULSE_RANGE) {
       s.active = true;
       s.pulseTimer = 0.6;
+      activationCount += 1;
       if (s.lockId) unlockLinkedPinLock(s.lockId);
       pulseEffects.push({ x: sx, y: sy, r: 8, maxR: 70, alpha: 1, color: "#48f0a0" });
     }
@@ -52,6 +59,22 @@ function triggerPulse() {
 }
 
 function drawPulseEffects(dt) {
+  rhythmClock += dt;
+  if (pulseCooldown > 0) pulseCooldown = Math.max(0, pulseCooldown - dt);
+
+  for (const s of solenoids) {
+    if (!s.active && currentLevelNum === 2) {
+      const beat = 0.5 + 0.5 * Math.sin(rhythmClock * 7.5);
+      ctx.save();
+      ctx.strokeStyle = `rgba(72, 224, 232, ${0.25 + beat * 0.45})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(s.x + s.w / 2, s.y + s.h / 2, 24 + beat * 12, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
   for (let i = pulseEffects.length - 1; i >= 0; i--) {
     const p = pulseEffects[i];
     p.r += 220 * dt;
@@ -168,6 +191,8 @@ function loadLevel(num) {
   player.vy = 0;
   player.onGround = false;
   pulseEffects = [];
+  activationCount = 0;
+  pulseCooldown = 0;
 }
 
 loadLevel(1);
