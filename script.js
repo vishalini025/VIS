@@ -252,6 +252,21 @@ btnVictoryRestart.addEventListener("click", () => {
 let waterLevelY = 515;
 let waterTime = 0;
 
+function checkWaterCollision() {
+  if (currentLevelNum === 2 && player.y + player.h > waterLevelY + 6) {
+    triggerGameOver("Swept away by rising monsoon runoff!");
+  }
+}
+
+function triggerGameOver(reason) {
+  if (gameState === "gameover") return;
+  gameState = "gameover";
+  victoryTitle.textContent = "Runoff Overflow!";
+  victoryMessage.textContent = reason;
+  btnNextLevel.classList.add("hidden");
+  victoryOverlay.classList.remove("hidden");
+}
+
 function updateWater(dt) {
   if (currentLevelNum === 2 && gameState === "playing") {
     waterLevelY = Math.max(150, waterLevelY - 8.5 * dt);
@@ -721,6 +736,7 @@ function gameLoop(timestamp) {
   if (gameState === "playing") {
     updatePlayer(dt);
     checkExitReached();
+    checkWaterCollision();
   }
   drawPlayer();
   if (reversalBannerTimer > 0) {
