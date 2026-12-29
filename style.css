@@ -203,3 +203,21 @@ body {
   font-size: 0.78rem;
   color: var(--accent-brass);
 }
+
+@media (max-width: 640px) {
+  .app-header h1 {
+    font-size: 1.1rem;
+  }
+  .hud-bar {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  .hud-actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-end;
+  }
+  .controls-legend {
+    grid-template-columns: 1fr;
+  }
+}

@@ -527,6 +527,25 @@ function drawSolenoids(dt) {
       }
     }
 
+    // Proximity prompt glow when player is in pulse range
+    const distToPlayer = Math.hypot(
+      player.x + player.w / 2 - (s.x + s.w / 2),
+      player.y + player.h / 2 - (s.y + s.h / 2)
+    );
+    if (!s.active && distToPlayer <= PULSE_RANGE) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(72, 240, 160, 0.85)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(s.x + s.w / 2, s.y + s.h / 2, 28, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = "#eafff3";
+      ctx.font = "700 11px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("[E] PULSE", s.x + s.w / 2, s.y - 14);
+      ctx.restore();
+    }
+
     // Pedestal base
     ctx.fillStyle = "#2b393d";
     ctx.fillRect(s.x - 4, s.y + s.h - 10, s.w + 8, 10);
