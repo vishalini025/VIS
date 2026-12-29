@@ -135,13 +135,15 @@ const LEVELS = {
       { id: "S1", x: 315, y: 377, w: 34, h: 48, active: false, pulseTimer: 0, lockId: "L1" },
       { id: "S2", x: 725, y: 287, w: 34, h: 48, active: false, pulseTimer: 0, lockId: "L2" },
       { id: "S3", x: 530, y: 217, w: 34, h: 48, active: false, pulseTimer: 0, lockId: "L3" },
-      { id: "S4", x: 112, y: 132, w: 34, h: 48, active: false, pulseTimer: 0, lockId: "L4" }
+      { id: "S4", x: 300, y: 177, w: 34, h: 48, active: false, pulseTimer: 0, lockId: "L4" },
+      { id: "S5", x: 112, y: 132, w: 34, h: 48, active: false, pulseTimer: 0, lockId: "L5" }
     ],
     pinLocks: [
       { id: "L1", x: 590, y: 292, w: 18, h: 88, unlocked: false, openOffset: 0 },
       { id: "L2", x: 472, y: 177, w: 18, h: 88, unlocked: false, openOffset: 0 },
       { id: "L3", x: 242, y: 137, w: 18, h: 88, unlocked: false, openOffset: 0 },
-      { id: "L4", x: 775, y: 92, w: 18, h: 88, unlocked: false, openOffset: 0 }
+      { id: "L4", x: 702, y: 92, w: 18, h: 88, unlocked: false, openOffset: 0 },
+      { id: "L5", x: 775, y: 92, w: 18, h: 88, unlocked: false, openOffset: 0 }
     ],
     exit: { x: 845, y: 116, w: 46, h: 64 }
   }
@@ -342,6 +344,22 @@ function drawPinLocks(dt) {
 function drawSolenoids(dt) {
   for (const s of solenoids) {
     if (s.pulseTimer > 0) s.pulseTimer = Math.max(0, s.pulseTimer - dt);
+
+    // Circuit tether line to linked pin-lock
+    if (s.lockId) {
+      const lock = pinLocks.find((l) => l.id === s.lockId);
+      if (lock) {
+        ctx.save();
+        ctx.strokeStyle = s.active ? "rgba(72, 240, 160, 0.5)" : "rgba(229, 184, 75, 0.25)";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(s.x + s.w / 2, s.y + s.h / 2);
+        ctx.lineTo(lock.x + lock.w / 2, lock.y + lock.h / 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
 
     // Pedestal base
     ctx.fillStyle = "#2b393d";
