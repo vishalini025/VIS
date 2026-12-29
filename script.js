@@ -112,7 +112,8 @@ const LEVELS = {
       { id: "L1", x: 472, y: 207, w: 18, h: 88, unlocked: false, openOffset: 0 },
       { id: "L2", x: 682, y: 157, w: 18, h: 88, unlocked: false, openOffset: 0 },
       { id: "L3", x: 800, y: 157, w: 18, h: 88, unlocked: false, openOffset: 0 }
-    ]
+    ],
+    exit: { x: 850, y: 181, w: 46, h: 64 }
   }
 };
 
@@ -143,6 +144,33 @@ function getLockProgress() {
   const total = pinLocks.length;
   const unlocked = pinLocks.filter((l) => l.unlocked).length;
   return { unlocked, total, complete: total > 0 && unlocked === total };
+}
+
+function drawExitGate(time) {
+  const exit = currentLevel.exit;
+  if (!exit) return;
+  const open = getLockProgress().complete;
+
+  ctx.save();
+  // Stone arch frame
+  ctx.fillStyle = "#2b3b3d";
+  ctx.fillRect(exit.x - 6, exit.y - 8, exit.w + 12, exit.h + 8);
+
+  // Portal interior
+  if (open) {
+    const pulse = 0.65 + 0.35 * Math.sin(time * 0.006);
+    ctx.fillStyle = `rgba(72, 240, 160, ${pulse})`;
+  } else {
+    ctx.fillStyle = "#3f2e2e";
+  }
+  ctx.fillRect(exit.x, exit.y, exit.w, exit.h);
+
+  // Label
+  ctx.font = "700 11px 'Segoe UI', sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = open ? "#eafff3" : "#e5b84b";
+  ctx.fillText(open ? "EXIT OPEN" : "LOCKED", exit.x + exit.w / 2, exit.y - 14);
+  ctx.restore();
 }
 
 function drawProgressBadge() {
@@ -462,6 +490,7 @@ function gameLoop(timestamp) {
   ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
   drawEnvironment(dt);
   drawPlatforms();
+  drawExitGate(timestamp);
   drawPinLocks(dt);
   drawSolenoids(dt);
   drawTutorialHints();
