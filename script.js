@@ -177,6 +177,44 @@ btnVictoryRestart.addEventListener("click", () => {
   gameState = "playing";
 });
 
+let waterLevelY = 515;
+let waterTime = 0;
+
+function drawWater(dt) {
+  waterTime += dt;
+  const grad = ctx.createLinearGradient(0, waterLevelY, 0, GAME_HEIGHT);
+  grad.addColorStop(0, "rgba(44, 168, 200, 0.68)");
+  grad.addColorStop(1, "rgba(14, 62, 86, 0.92)");
+
+  ctx.save();
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(0, GAME_HEIGHT);
+  for (let x = 0; x <= GAME_WIDTH; x += 24) {
+    const wave =
+      Math.sin(x * 0.02 + waterTime * 3.2) * 4 +
+      Math.cos(x * 0.045 - waterTime * 2.1) * 2;
+    ctx.lineTo(x, waterLevelY + wave);
+  }
+  ctx.lineTo(GAME_WIDTH, GAME_HEIGHT);
+  ctx.closePath();
+  ctx.fill();
+
+  // Foam highlight crest
+  ctx.strokeStyle = "rgba(215, 248, 255, 0.65)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let x = 0; x <= GAME_WIDTH; x += 24) {
+    const wave =
+      Math.sin(x * 0.02 + waterTime * 3.2) * 4 +
+      Math.cos(x * 0.045 - waterTime * 2.1) * 2;
+    if (x === 0) ctx.moveTo(x, waterLevelY + wave);
+    else ctx.lineTo(x, waterLevelY + wave);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawExitGate(time) {
   const exit = currentLevel.exit;
   if (!exit) return;
@@ -531,6 +569,7 @@ function gameLoop(timestamp) {
     checkExitReached();
   }
   drawPlayer();
+  drawWater(dt);
   drawProgressBadge();
 
   requestAnimationFrame(gameLoop);
