@@ -114,6 +114,36 @@ const LEVELS = {
       { id: "L3", x: 800, y: 157, w: 18, h: 88, unlocked: false, openOffset: 0 }
     ],
     exit: { x: 850, y: 181, w: 46, h: 64 }
+  },
+  2: {
+    name: "Level 2 – Advanced Challenge",
+    skyTop: "#11222c",
+    skyMid: "#1e3e4b",
+    skyBot: "#356066",
+    spawn: { x: 48, y: 410 },
+    platforms: [
+      { x: 0, y: 470, w: 220, h: 70 },
+      { x: 260, y: 425, w: 150, h: 22 },
+      { x: 460, y: 380, w: 150, h: 22 },
+      { x: 660, y: 335, w: 170, h: 22 },
+      { x: 470, y: 265, w: 160, h: 22 },
+      { x: 240, y: 225, w: 160, h: 22 },
+      { x: 60, y: 180, w: 140, h: 22 },
+      { x: 700, y: 180, w: 220, h: 26 }
+    ],
+    solenoids: [
+      { id: "S1", x: 315, y: 377, w: 34, h: 48, active: false, pulseTimer: 0, lockId: "L1" },
+      { id: "S2", x: 725, y: 287, w: 34, h: 48, active: false, pulseTimer: 0, lockId: "L2" },
+      { id: "S3", x: 530, y: 217, w: 34, h: 48, active: false, pulseTimer: 0, lockId: "L3" },
+      { id: "S4", x: 112, y: 132, w: 34, h: 48, active: false, pulseTimer: 0, lockId: "L4" }
+    ],
+    pinLocks: [
+      { id: "L1", x: 590, y: 292, w: 18, h: 88, unlocked: false, openOffset: 0 },
+      { id: "L2", x: 472, y: 177, w: 18, h: 88, unlocked: false, openOffset: 0 },
+      { id: "L3", x: 242, y: 137, w: 18, h: 88, unlocked: false, openOffset: 0 },
+      { id: "L4", x: 775, y: 92, w: 18, h: 88, unlocked: false, openOffset: 0 }
+    ],
+    exit: { x: 845, y: 116, w: 46, h: 64 }
   }
 };
 
@@ -476,9 +506,9 @@ function drawPlayer() {
 function drawEnvironment(dt) {
   // Sky gradient
   const sky = ctx.createLinearGradient(0, 0, 0, GAME_HEIGHT);
-  sky.addColorStop(0, "#1c3f4d");
-  sky.addColorStop(0.5, "#32666e");
-  sky.addColorStop(1, "#5c8c85");
+  sky.addColorStop(0, currentLevel.skyTop || "#1c3f4d");
+  sky.addColorStop(0.5, currentLevel.skyMid || "#32666e");
+  sky.addColorStop(1, currentLevel.skyBot || "#5c8c85");
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
