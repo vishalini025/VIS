@@ -144,6 +144,30 @@ function unlockLinkedPinLock(lockId) {
   if (lock) lock.unlocked = true;
 }
 
+function drawTutorialHints() {
+  if (currentLevelNum !== 1) return;
+  const hints = [
+    { x: 105, y: 345, text: "A / D or ← / → to move" },
+    { x: 105, y: 365, text: "W / ↑ / Space to jump" },
+    { x: 212, y: 318, text: "Press E / F near solenoid to pulse!" }
+  ];
+  ctx.save();
+  ctx.font = "600 13px 'Segoe UI', sans-serif";
+  ctx.textAlign = "center";
+  for (const h of hints) {
+    const pad = 8;
+    const width = ctx.measureText(h.text).width + pad * 2;
+    ctx.fillStyle = "rgba(11, 28, 34, 0.72)";
+    ctx.fillRect(h.x - width / 2, h.y - 14, width, 20);
+    ctx.strokeStyle = "rgba(229, 184, 75, 0.55)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(h.x - width / 2, h.y - 14, width, 20);
+    ctx.fillStyle = "#eef7f4";
+    ctx.fillText(h.text, h.x, h.y);
+  }
+  ctx.restore();
+}
+
 function drawPinLocks(dt) {
   for (const lock of pinLocks) {
     if (lock.unlocked && lock.openOffset < lock.h - 10) {
@@ -419,6 +443,7 @@ function gameLoop(timestamp) {
   drawPlatforms();
   drawPinLocks(dt);
   drawSolenoids(dt);
+  drawTutorialHints();
   drawPulseEffects(dt);
   updatePlayer(dt);
   drawPlayer();
