@@ -146,6 +146,37 @@ function getLockProgress() {
   return { unlocked, total, complete: total > 0 && unlocked === total };
 }
 
+const victoryOverlay = document.getElementById("victory-overlay");
+const victoryTitle = document.getElementById("victory-title");
+const victoryMessage = document.getElementById("victory-message");
+const btnNextLevel = document.getElementById("btn-next-level");
+const btnVictoryRestart = document.getElementById("btn-victory-restart");
+
+let gameState = "playing";
+
+function checkExitReached() {
+  const exit = currentLevel.exit;
+  if (!exit || !getLockProgress().complete) return;
+  if (rectsOverlap(player, exit)) {
+    gameState = "victory";
+    victoryTitle.textContent = `Level ${currentLevelNum} Complete!`;
+    victoryMessage.textContent = "All pin-locks opened and the sluice exit reached.";
+    victoryOverlay.classList.remove("hidden");
+  }
+}
+
+btnNextLevel.addEventListener("click", () => {
+  victoryOverlay.classList.add("hidden");
+  loadLevel(currentLevelNum);
+  gameState = "playing";
+});
+
+btnVictoryRestart.addEventListener("click", () => {
+  victoryOverlay.classList.add("hidden");
+  loadLevel(currentLevelNum);
+  gameState = "playing";
+});
+
 function drawExitGate(time) {
   const exit = currentLevel.exit;
   if (!exit) return;
@@ -495,7 +526,10 @@ function gameLoop(timestamp) {
   drawSolenoids(dt);
   drawTutorialHints();
   drawPulseEffects(dt);
-  updatePlayer(dt);
+  if (gameState === "playing") {
+    updatePlayer(dt);
+    checkExitReached();
+  }
   drawPlayer();
   drawProgressBadge();
 

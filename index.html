@@ -15,6 +15,16 @@
     <main id="stage-container">
       <div class="canvas-frame">
         <canvas id="game-canvas" width="960" height="540" aria-label="Monsoon Solenoid Game Canvas"></canvas>
+        <div id="victory-overlay" class="overlay hidden" role="dialog" aria-live="polite">
+          <div class="overlay-card">
+            <h2 id="victory-title">Level 1 Complete!</h2>
+            <p id="victory-message">All pin-locks opened and the sluice exit reached.</p>
+            <div class="overlay-actions">
+              <button id="btn-next-level" class="btn btn-primary" type="button">Next Level</button>
+              <button id="btn-victory-restart" class="btn btn-secondary" type="button">Replay</button>
+            </div>
+          </div>
+        </div>
       </div>
     </main>
   </div>
