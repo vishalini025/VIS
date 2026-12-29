@@ -21,9 +21,36 @@ const player = {
   h: 42,
   vx: 0,
   vy: 0,
+  speed: 240,
   facing: 1,
   onGround: false
 };
+
+const keys = new Set();
+
+window.addEventListener("keydown", (e) => {
+  if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space"].includes(e.code)) {
+    e.preventDefault();
+  }
+  keys.add(e.code);
+});
+
+window.addEventListener("keyup", (e) => {
+  keys.delete(e.code);
+});
+
+function updatePlayer(dt) {
+  let moveDir = 0;
+  if (keys.has("ArrowLeft") || keys.has("KeyA")) moveDir -= 1;
+  if (keys.has("ArrowRight") || keys.has("KeyD")) moveDir += 1;
+
+  player.vx = moveDir * player.speed;
+  if (moveDir !== 0) player.facing = moveDir;
+
+  player.x += player.vx * dt;
+  if (player.x < 0) player.x = 0;
+  if (player.x + player.w > GAME_WIDTH) player.x = GAME_WIDTH - player.w;
+}
 
 function drawPlayer() {
   const { x, y, w, h, facing } = player;
@@ -162,6 +189,7 @@ function gameLoop(timestamp) {
 
   ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
   drawEnvironment(dt);
+  updatePlayer(dt);
   drawPlayer();
 
   requestAnimationFrame(gameLoop);
