@@ -49,6 +49,45 @@ let platforms = [
   { x: 660, y: 270, w: 190, h: 24 }
 ];
 
+let solenoids = [
+  { id: "S1", x: 250, y: 342, w: 34, h: 48, active: false, pulseTimer: 0, lockId: "L1" }
+];
+
+function drawSolenoids(dt) {
+  for (const s of solenoids) {
+    if (s.pulseTimer > 0) s.pulseTimer = Math.max(0, s.pulseTimer - dt);
+
+    // Pedestal base
+    ctx.fillStyle = "#2b393d";
+    ctx.fillRect(s.x - 4, s.y + s.h - 10, s.w + 8, 10);
+
+    // Brass coil body
+    ctx.fillStyle = s.active ? "#e5b84b" : "#9c7b38";
+    ctx.fillRect(s.x, s.y + 12, s.w, s.h - 22);
+
+    // Copper windings
+    ctx.strokeStyle = s.active ? "#fff2c2" : "#61471e";
+    ctx.lineWidth = 2;
+    for (let wy = s.y + 16; wy < s.y + s.h - 12; wy += 6) {
+      ctx.beginPath();
+      ctx.moveTo(s.x + 2, wy);
+      ctx.lineTo(s.x + s.w - 2, wy);
+      ctx.stroke();
+    }
+
+    // Plunger rod
+    const plungerLift = s.active ? 8 : 0;
+    ctx.fillStyle = "#c9d6d8";
+    ctx.fillRect(s.x + s.w / 2 - 4, s.y - plungerLift, 8, 14 + plungerLift);
+
+    // Status cap lamp
+    ctx.fillStyle = s.active ? "#48f0a0" : "#ff6b6b";
+    ctx.beginPath();
+    ctx.arc(s.x + s.w / 2, s.y - plungerLift, 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 function rectsOverlap(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
@@ -264,6 +303,7 @@ function gameLoop(timestamp) {
   ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
   drawEnvironment(dt);
   drawPlatforms();
+  drawSolenoids(dt);
   updatePlayer(dt);
   drawPlayer();
 
