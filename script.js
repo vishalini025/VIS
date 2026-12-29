@@ -248,12 +248,18 @@ function checkExitReached() {
 
 btnNextLevel.addEventListener("click", () => {
   victoryOverlay.classList.add("hidden");
-  loadLevel(currentLevelNum);
+  btnNextLevel.classList.remove("hidden");
+  if (currentLevelNum === 1) {
+    loadLevel(2);
+  } else {
+    loadLevel(1);
+  }
   gameState = "playing";
 });
 
 btnVictoryRestart.addEventListener("click", () => {
   victoryOverlay.classList.add("hidden");
+  btnNextLevel.classList.remove("hidden");
   loadLevel(currentLevelNum);
   gameState = "playing";
 });
