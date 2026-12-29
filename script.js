@@ -33,6 +33,16 @@ const PULSE_RANGE = 95;
 let pulseCooldown = 0;
 let activationCount = 0;
 let rhythmClock = 0;
+let reversalBannerTimer = 0;
+
+function reverseConveyors() {
+  for (const p of platforms) {
+    if (p.type === "conveyor") {
+      p.dir *= -1;
+    }
+  }
+  reversalBannerTimer = 2.0;
+}
 
 function triggerPulse() {
   if (pulseCooldown > 0) return;
@@ -53,6 +63,9 @@ function triggerPulse() {
       s.pulseTimer = 0.6;
       activationCount += 1;
       if (s.lockId) unlockLinkedPinLock(s.lockId);
+      if (currentLevelNum === 2 && activationCount % 3 === 0) {
+        reverseConveyors();
+      }
       pulseEffects.push({ x: sx, y: sy, r: 8, maxR: 70, alpha: 1, color: "#48f0a0" });
     }
   }
@@ -677,6 +690,18 @@ function gameLoop(timestamp) {
     checkExitReached();
   }
   drawPlayer();
+  if (reversalBannerTimer > 0) {
+    reversalBannerTimer = Math.max(0, reversalBannerTimer - dt);
+    ctx.save();
+    ctx.fillStyle = "rgba(229, 184, 75, 0.92)";
+    ctx.fillRect(GAME_WIDTH / 2 - 145, 16, 290, 32);
+    ctx.fillStyle = "#102026";
+    ctx.font = "700 13px 'Segoe UI', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("CONVEYORS REVERSED (3rd Activation)!", GAME_WIDTH / 2, 37);
+    ctx.restore();
+  }
+
   drawWater(dt);
   drawProgressBadge();
 
