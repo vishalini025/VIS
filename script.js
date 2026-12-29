@@ -45,6 +45,7 @@ function triggerPulse() {
     if (dist <= PULSE_RANGE) {
       s.active = true;
       s.pulseTimer = 0.6;
+      if (s.lockId) unlockLinkedPinLock(s.lockId);
       pulseEffects.push({ x: sx, y: sy, r: 8, maxR: 70, alpha: 1, color: "#48f0a0" });
     }
   }
@@ -97,6 +98,38 @@ let platforms = [
 let solenoids = [
   { id: "S1", x: 250, y: 342, w: 34, h: 48, active: false, pulseTimer: 0, lockId: "L1" }
 ];
+
+let pinLocks = [
+  { id: "L1", x: 560, y: 242, w: 18, h: 88, unlocked: false, openOffset: 0 }
+];
+
+function unlockLinkedPinLock(lockId) {
+  const lock = pinLocks.find((l) => l.id === lockId);
+  if (lock) lock.unlocked = true;
+}
+
+function drawPinLocks(dt) {
+  for (const lock of pinLocks) {
+    if (lock.unlocked && lock.openOffset < lock.h - 10) {
+      lock.openOffset = Math.min(lock.h - 10, lock.openOffset + 120 * dt);
+    }
+    const drawY = lock.y - lock.openOffset;
+    const drawH = Math.max(10, lock.h - lock.openOffset);
+
+    // Sluice gate bar
+    ctx.fillStyle = lock.unlocked ? "#48b878" : "#c85648";
+    ctx.fillRect(lock.x, drawY, lock.w, drawH);
+    ctx.strokeStyle = "#1b282b";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(lock.x, drawY, lock.w, drawH);
+
+    // Brass pin indicator
+    ctx.fillStyle = lock.unlocked ? "#b8ffcf" : "#e5b84b";
+    ctx.beginPath();
+    ctx.arc(lock.x + lock.w / 2, drawY + 12, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
 
 function drawSolenoids(dt) {
   for (const s of solenoids) {
@@ -348,6 +381,7 @@ function gameLoop(timestamp) {
   ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
   drawEnvironment(dt);
   drawPlatforms();
+  drawPinLocks(dt);
   drawSolenoids(dt);
   drawPulseEffects(dt);
   updatePlayer(dt);
