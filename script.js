@@ -111,8 +111,14 @@ window.addEventListener("keydown", (e) => {
   if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space"].includes(e.code)) {
     e.preventDefault();
   }
+  if (!e.repeat && (e.code === "KeyP" || e.code === "Escape")) {
+    togglePause();
+  }
+  if (!e.repeat && e.code === "KeyR" && gameState !== "menu") {
+    restartCurrentLevel();
+  }
   if (!e.repeat && (e.code === "KeyE" || e.code === "KeyF" || e.code === "ShiftLeft" || e.code === "ShiftRight")) {
-    triggerPulse();
+    if (gameState === "playing") triggerPulse();
   }
   keys.add(e.code);
 });
@@ -237,6 +243,41 @@ const hudActivations = document.getElementById("hud-activations");
 const hudWater = document.getElementById("hud-water");
 
 let gameState = "menu";
+
+function startGame() {
+  startOverlay.classList.add("hidden");
+  pauseOverlay.classList.add("hidden");
+  victoryOverlay.classList.add("hidden");
+  loadLevel(1);
+  gameState = "playing";
+}
+
+function togglePause() {
+  if (gameState === "playing") {
+    gameState = "paused";
+    pauseOverlay.classList.remove("hidden");
+    btnPause.textContent = "Resume";
+  } else if (gameState === "paused") {
+    gameState = "playing";
+    pauseOverlay.classList.add("hidden");
+    btnPause.textContent = "Pause";
+  }
+}
+
+function restartCurrentLevel() {
+  pauseOverlay.classList.add("hidden");
+  victoryOverlay.classList.add("hidden");
+  btnPause.textContent = "Pause";
+  btnNextLevel.classList.remove("hidden");
+  loadLevel(currentLevelNum);
+  gameState = "playing";
+}
+
+btnStart.addEventListener("click", startGame);
+btnPause.addEventListener("click", togglePause);
+btnResume.addEventListener("click", togglePause);
+btnRestart.addEventListener("click", restartCurrentLevel);
+btnPauseRestart.addEventListener("click", restartCurrentLevel);
 
 function updateHUD() {
   const prog = getLockProgress();
@@ -794,6 +835,7 @@ function gameLoop(timestamp) {
   drawWater(dt);
   drawWaterIndicator();
   drawProgressBadge();
+  updateHUD();
 
   requestAnimationFrame(gameLoop);
 }
