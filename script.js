@@ -224,7 +224,31 @@ const victoryMessage = document.getElementById("victory-message");
 const btnNextLevel = document.getElementById("btn-next-level");
 const btnVictoryRestart = document.getElementById("btn-victory-restart");
 
-let gameState = "playing";
+const startOverlay = document.getElementById("start-overlay");
+const pauseOverlay = document.getElementById("pause-overlay");
+const btnStart = document.getElementById("btn-start");
+const btnPause = document.getElementById("btn-pause");
+const btnResume = document.getElementById("btn-resume");
+const btnRestart = document.getElementById("btn-restart");
+const btnPauseRestart = document.getElementById("btn-pause-restart");
+const hudLevel = document.getElementById("hud-level");
+const hudLocks = document.getElementById("hud-locks");
+const hudActivations = document.getElementById("hud-activations");
+const hudWater = document.getElementById("hud-water");
+
+let gameState = "menu";
+
+function updateHUD() {
+  const prog = getLockProgress();
+  hudLevel.textContent = currentLevelNum;
+  hudLocks.textContent = `${prog.unlocked}/${prog.total}`;
+  hudActivations.textContent = activationCount;
+  const waterPct =
+    currentLevelNum === 2
+      ? Math.round(Math.max(0, Math.min(100, ((515 - waterLevelY) / (515 - 150)) * 100)))
+      : 0;
+  hudWater.textContent = `${waterPct}%`;
+}
 
 function checkExitReached() {
   const exit = currentLevel.exit;
